@@ -416,7 +416,7 @@ body.quiz-clean .banner-pop{display:none!important}
     <div class="badge-pill">✦ Pro Edition · 1P · 2P · Tim</div><h1 class="intro-title">CODING & AI<br>PALM CHALLENGE</h1>
     <p class="intro-desc">Kuis interaktif Benar / Salah berbasis kamera.</p>
     <p class="intro-sub">Angkat telapak tangan terbuka untuk menjawab secara langsung di depan layar!</p>
-    <button type="button" class="btn-mulai" id="enterGameBtn">▶ MULAI</button><div class="kbd-hint">ENTER = mulai · SPASI = jeda · N = lanjut · M = musik · F = layar penuh</div>
+    <button type="button" class="btn-mulai" id="enterGameBtn">▶ MULAI</button><div class="kbd-hint">Kreator: Andriansyah Qutby</div>
   </div>
 </section>
 
@@ -1119,7 +1119,7 @@ function finishRound(){
     if(correctCount>0){playWinSfx();showBanner(true,playMode==="1P"?"JAWABAN TEPAT!":`HEBAT! ${correctCount} TEPAT!`)}
     else{playEncourageSfx();showBanner(false,"TETAP SEMANGAT!")}
   }
-  $("questionText").textContent=`Jawaban: ${truth?"BENAR (✋ Tangan Kanan)":"SALAH (🤚 Tangan Kiri)"}`;
+  $("questionText").textContent=`Jawaban: ${truth?"BENAR ✋":"SALAH 🤚"}`;
   $("subHint").textContent=`${explanation} · Klik "Lanjut" atau tunggu otomatis.`;
   updateControlButtons();
   reviewTimeout=setTimeout(()=>advanceNext(),DEFAULT_REVIEW_MS);
