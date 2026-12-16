@@ -425,7 +425,7 @@ body.quiz-clean .banner-pop{display:none!important}
   <canvas id="overlayCanvas"></canvas>
 
   <div class="splash" id="splash">
-    <div class="badge-pill">✋ 1 Pemain · 2 Pemain · Mode Tim</div>
+    <div class="badge-pill">1 Pemain · 2 Pemain · Mode Tim</div>
     <h2>AI & CODING PALM CHALLENGE</h2>
     <p id="splashMsg">Pilih mode permainan lalu klik Aktifkan Kamera untuk mulai menggunakan kamera.</p>
     <div class="mode-picker" id="splashModePicker">
@@ -459,14 +459,14 @@ body.quiz-clean .banner-pop{display:none!important}
 
   <div class="hand-guides">
     <div class="hand-card left" id="cardLeft">
-      <div class="hand-icon">🤚</div>
+      <div class="hand-icon">✋</div>
       <div>
         <div class="hand-title">TANGAN KIRI = SALAH</div>
         <div class="hand-desc">Tahan telapak terbuka 0,8 dtk</div>
       </div>
     </div>
     <div class="hand-card right" id="cardRight">
-      <div class="hand-icon">✋</div>
+      <div class="hand-icon">🤚</div>
       <div>
         <div class="hand-title">TANGAN KANAN = BENAR</div>
         <div class="hand-desc">Tahan telapak terbuka 0,8 dtk</div>
@@ -697,7 +697,7 @@ function setPlayMode(newMode){
 }
 
 function getModeHint(){
-  if(playMode==="1P")return `${groupLabels[0]||"Pemain 1"}: Angkat ✋ Tangan Kanan = BENAR, 🤚 Tangan Kiri = SALAH (tahan 0,8 dtk).`;
+  if(playMode==="1P")return `${groupLabels[0]||"Pemain 1"}: Angkat 🤚 Tangan Kanan = BENAR, ✋ Tangan Kiri = SALAH (tahan 0,8 dtk).`;
   if(playMode==="2P")return `2 Pemain (${groupLabels[0]} di Kiri, ${groupLabels[1]} di Kanan). Tahan telapak 0,8 dtk.`;
   return `Mode Tim: Minimal ${quorumPerTeam} telapak terbuka per zona tim selama 0,8 detik untuk mengunci jawaban.`;
 }
@@ -1268,7 +1268,7 @@ $("howBtn").onclick=()=>openModal("Panduan Bermain (1P / 2P / Tim)",`
   <ol>
     <li>Pilih mode <b>1 Pemain</b>, <b>2 Pemain</b>, atau <b>Mode Tim</b> lewat tombol <b>Mode</b>, ubah nama lewat tombol <b>Nama</b>, dan kelola soal lewat tombol <b>Soal</b>.</li>
     <li>Setiap soal diawali jeda <b>2,2 detik</b> untuk menurunkan tangan sebelum fase menjawab.</li>
-    <li>Saat fase menjawab, angkat telapak tangan terbuka: <b>✋ Tangan Kanan = BENAR</b> atau <b>🤚 Tangan Kiri = SALAH</b>, lalu tahan <b>0,8 detik</b>.</li>
+    <li>Saat fase menjawab, angkat telapak tangan terbuka: <b>🤚 Tangan Kanan = BENAR</b> atau <b>✋ Tangan Kiri = SALAH</b>, lalu tahan <b>0,8 detik</b>.</li>
     <li>Pada <b>2 Pemain</b>, pemain pertama menempati sisi Kiri layar dan pemain kedua sisi Kanan layar. Pada <b>Mode Tim</b>, jawaban sah jika memenuhi kuorum minimal per zona tim.</li>
   </ol>
 `);
