@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coding & AI Palm Challenge — Pro Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060d1a;
+  --surface:#0e1b30eb;
+  --surface-solid:#102038;
+  --border:#2a456b;
+  --cyan:#38bdf8;
+  --teal:#14b8a6;
+  --green:#10b981;
+  --red:#f43f5e;
+  --amber:#fbbf24;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+}
+*{box-sizing:border-box;user-select:none}
+html,body{
+  margin:0;width:100%;height:100%;overflow:hidden;
+  background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;
+}
+body{display:flex;flex-direction:column}
+
+/* Halaman Intro Minimalis Saat Game Pertama Kali Dibuka */
+.intro-screen{
+  position:fixed;inset:0;z-index:30;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;overflow:auto;
+  background:
+    radial-gradient(circle at 20% 20%,#0284c733 0%,transparent 45%),
+    radial-gradient(circle at 80% 80%,#14b8a633 0%,transparent 45%),
+    linear-gradient(160deg,#050b16 0%,#0b1930 55%,#060d1a 100%);
+}
+.intro-screen.hidden{display:none !important}
+.intro-card{
+  width:min(680px,94vw);
+  background:rgba(13,26,47,0.94);
+  border:1px solid #38bdf844;
+  border-radius:28px;
+  padding:clamp(28px,5vw,46px) clamp(22px,4vw,38px);
+  box-shadow:0 28px 90px rgba(0,0,0,0.75),0 0 0 1px rgba(255,255,255,0.05) inset;
+  text-align:center;
+}
+.intro-title{
+  margin:0 0 18px;
+  font-size:clamp(28px,4.8vw,46px);
+  font-weight:950;letter-spacing:-.02em;line-height:1.12;
+  background:linear-gradient(135deg,#ffffff 25%,#38bdf8 75%,#5eead4 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.intro-desc{
+  max-width:560px;margin:0 auto 10px;
+  color:#e2e8f0;font-size:clamp(15px,1.6vw,18px);line-height:1.55;font-weight:600;
+}
+.intro-sub{
+  max-width:560px;margin:0 auto 28px;
+  color:#cbd5e1;font-size:clamp(14px,1.5vw,16.5px);line-height:1.55;
+}
+.btn-mulai{
+  padding:14px 42px;font-size:16px;font-weight:900;letter-spacing:.06em;
+  border-radius:16px;background:linear-gradient(135deg,#0284c7,#0d9488);
+  border:1px solid #7dd3fc;color:#fff;
+  box-shadow:0 12px 32px rgba(14,165,233,0.4);
+}
+.btn-mulai:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 16px 38px rgba(20,184,166,0.45);
+}
+
+.arena{
+  position:relative;flex:1;min-height:0;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#15294a 0%,#060d1a 100%);
+}
+#cam,#overlayCanvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;transform:scaleX(-1);
+}
+#cam.no-mirror,#overlayCanvas.no-mirror{transform:none}
+#overlayCanvas{pointer-events:none;z-index:2}
+
+.splash{
+  position:absolute;inset:0;z-index:6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px;
+  background:radial-gradient(circle at center,#0f2342f2,#060d1afa);
+  backdrop-filter:blur(8px);
+}
+.splash.hidden{display:none !important}
+.badge-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:999px;
+  background:#38bdf822;border:1px solid #38bdf855;
+  color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;margin-bottom:14px;
+}
+.splash h2{
+  margin:0 0 10px;font-size:clamp(24px,4vw,44px);
+  font-weight:900;letter-spacing:-.02em;
+  background:linear-gradient(135deg,#fff 30%,#38bdf8 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.splash p{max-width:620px;color:#cbd5e1;font-size:clamp(14px,1.5vw,17px);line-height:1.55;margin:0 0 18px}
+.mode-picker{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.mode-btn.active{
+  background:linear-gradient(135deg,#0ea5e9,#0d9488);
+  border-color:#7dd3fc;color:#fff;box-shadow:0 0 24px #38bdf844;
+}
+.splash-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+.hud-top{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  width:min(95%,1140px);z-index:4;
+  background:var(--surface);backdrop-filter:blur(12px);
+  border:1px solid #ffffff26;border-radius:20px;
+  padding:clamp(10px,1.5vw,18px) clamp(14px,2.2vw,26px);
+  box-shadow:0 18px 50px #00000099;
+}
+.hud-header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:clamp(11px,1.05vw,13.5px);font-weight:800;letter-spacing:.07em;color:var(--cyan);
+  flex-wrap:wrap;
+}
+.hud-chips{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.chip{
+  background:#071120cc;border:1px solid var(--border);
+  padding:4px 10px;border-radius:999px;color:#e2e8f0;font-size:11.5px;font-weight:700;
+}
+.chip.bonus{border-color:var(--amber);color:var(--amber);background:#fbbf241a}
+.chip.topic{border-color:#38bdf866;color:#7dd3fc;background:#38bdf814}
+.chip.mode{border-color:#14b8a688;color:#5eead4;background:#14b8a61a}
+.q-main{
+  margin:8px 0 5px;text-align:center;
+  font-size:clamp(16px,2.2vw,30px);font-weight:900;line-height:1.25;
+}
+.q-sub{
+  text-align:center;font-size:clamp(12.5px,1.2vw,15px);
+  color:var(--amber);font-weight:600;min-height:19px;
+}
+.timer-track{
+  margin-top:9px;height:7px;width:100%;border-radius:999px;
+  background:#071120;overflow:hidden;border:1px solid #ffffff1a;
+}
+.timer-fill{
+  height:100%;width:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--cyan),var(--teal));
+  transition:width .18s linear,background .3s;
+}
+.timer-fill.warn{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+
+.team-strip{
+  position:absolute;bottom:86px;left:16px;right:16px;z-index:4;
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  pointer-events:none;
+}
+.team-pill{
+  background:#071224e6;backdrop-filter:blur(8px);
+  border:1.5px solid #334e75;border-radius:14px;
+  padding:6px 12px;font-size:12px;font-weight:800;
+  display:flex;align-items:center;gap:8px;
+}
+.team-pill.locked-ben{border-color:var(--green);background:#10b98126;color:#a7f3d0}
+.team-pill.locked-sal{border-color:var(--red);background:#f43f5e26;color:#fecdd3}
+
+.hand-guides{
+  position:absolute;bottom:14px;left:16px;right:16px;z-index:4;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:14px;
+  pointer-events:none;
+}
+.hand-card{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 15px;border-radius:18px;
+  background:#081222e0;backdrop-filter:blur(10px);
+  border:2px solid #ffffff22;
+  transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;
+}
+.hand-card.left{border-color:#f43f5e66}
+.hand-card.right{border-color:#10b98166;flex-direction:row-reverse;text-align:right}
+.hand-card.left.lit{
+  background:#f43f5e33;border-color:var(--red);
+  transform:translateY(-4px) scale(1.03);box-shadow:0 0 28px #f43f5e66;
+}
+.hand-card.right.lit{
+  background:#10b98133;border-color:var(--green);
+  transform:translateY(-4px) scale(1.03);box-shadow:0 0 28px #10b98166;
+}
+.hand-icon{font-size:clamp(22px,2.6vw,34px);line-height:1}
+.hand-title{font-weight:900;font-size:clamp(12.5px,1.35vw,17px);letter-spacing:.04em}
+.hand-card.left .hand-title{color:#fda4af}
+.hand-card.right .hand-title{color:#6ee7b7}
+.hand-desc{font-size:clamp(11px,1vw,12.5px);color:#cbd5e1}
+
+.banner-pop{
+  position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) scale(.82);
+  z-index:5;padding:14px 28px;border-radius:24px;
+  background:#071224f2;border:2px solid #ffffff44;
+  font-size:clamp(22px,4vw,50px);font-weight:950;text-align:center;
+  box-shadow:0 20px 60px #000c;pointer-events:none;
+  opacity:0;transition:opacity .22s,transform .22s;
+}
+.banner-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner-pop.good{color:#6ee7b7;border-color:var(--green)}
+.banner-pop.encourage{color:#fde68a;border-color:var(--amber)}
+.banner-pop.info{color:#7dd3fc;border-color:var(--cyan)}
+
+.dock{
+  min-height:62px;flex:none;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 12px;background:#091324;border-top:1px solid var(--border);
+  flex-wrap:wrap;
+}
+button{
+  border:1px solid #334e75;background:#132542;color:#f8fafc;
+  border-radius:12px;padding:8px 12px;font-weight:700;
+  font-size:clamp(11.5px,.98vw,13px);cursor:pointer;
+  transition:transform .12s,background .15s,border-color .15s,opacity .15s;
+}
+button:hover:not(:disabled){background:#1b3358;border-color:#4b71a6}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(135deg,#0284c7,#0d9488);border-color:#38bdf8;font-weight:800}
+button.accent{background:#193154;border-color:#38bdf888;color:#bae6fd}
+button.danger{background:#4c1424;border-color:#be123c}
+
+.overlay{
+  position:fixed;inset:0;z-index:20;background:#020611d9;backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.overlay.show{display:flex}
+.modal{
+  width:min(860px,96vw);max-height:88vh;overflow:auto;
+  background:var(--surface-solid);border:1px solid #3b5b88;
+  border-radius:22px;padding:24px;box-shadow:0 24px 80px #000c;
+}
+.modal h2{margin:0 0 14px;color:var(--cyan);font-size:22px}
+.modal p,.modal li{color:#cbd5e1;line-height:1.58}
+.modal .close{float:right;padding:6px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.tile{background:#0b172b;border:1px solid #294368;border-radius:14px;padding:12px 14px}
+.stat-bar{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
+.stat-box{flex:1;min-width:140px;background:#091528;border:1px solid #294368;border-radius:14px;padding:12px}
+.stat-box b{display:block;font-size:20px;color:var(--cyan);margin-top:4px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.name-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0 14px}
+.name-field{display:flex;flex-direction:column;gap:5px;background:#0b172b;border:1px solid #294368;border-radius:12px;padding:10px 12px}
+.name-field span{font-size:11.5px;color:var(--muted);font-weight:700}
+
+.q-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px}
+.q-card{
+  background:#0b172b;border:1px solid #294368;border-radius:14px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.q-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.q-num{font-weight:800;color:var(--cyan);font-size:13px}
+.q-card-fields{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.q-card-sub{display:grid;grid-template-columns:1fr 180px;gap:8px;align-items:center}
+@media(max-width:640px){
+  .q-card-fields,.q-card-sub{grid-template-columns:1fr}
+}
+
+input[type="text"],textarea{
+  background:#071120;color:#f8fafc;border:1px solid #3b5b88;
+  border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;width:100%;
+  font-family:inherit;
+}
+textarea{min-height:58px;resize:vertical}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+input[type="range"]{accent-color:var(--cyan)}
+select{background:#091426;color:#fff;border:1px solid #3b5b88;border-radius:8px;padding:8px 10px;font-weight:600}
+@media(max-width:720px){
+  .hand-guides{bottom:8px;left:10px;right:10px}
+  .hand-card{padding:8px 11px}
+  .team-strip{bottom:76px}
+}
+
+/* ===== PRO UPGRADE ===== */
+body{font-family:'Rajdhani','Segoe UI',system-ui,sans-serif;font-weight:600;font-size:16px}
+.intro-title,.splash h2,.hand-title,.btn-mulai,#phaseBadge,.modal h2,.chip,.team-pill{font-family:'Orbitron','Rajdhani',sans-serif}
+@keyframes drift{50%{transform:translate(5%,-7%) scale(1.15)}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #38bdf877,0 12px 32px #0ea5e966}50%{box-shadow:0 0 0 16px #38bdf800,0 12px 44px #a855f777}}
+@keyframes qIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+@keyframes bump{0%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+.intro-screen::before,.intro-screen::after{content:"";position:fixed;width:55vmax;height:55vmax;border-radius:50%;filter:blur(95px);opacity:.33;animation:drift 14s ease-in-out infinite;pointer-events:none}
+.intro-screen::before{background:#0ea5e9;left:-15vmax;top:-20vmax}
+.intro-screen::after{background:#a855f7;right:-18vmax;bottom:-22vmax;animation-delay:-6s}
+#introFx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.intro-card{position:relative;z-index:2;animation:rise .9s cubic-bezier(.2,.9,.3,1) both;border:1.5px solid transparent;
+  background:linear-gradient(#0b1a31ee,#0a1426f2) padding-box,linear-gradient(135deg,#38bdf8,#a855f7,#14b8a6) border-box}
+.intro-title{font-weight:900;letter-spacing:.03em;background:linear-gradient(110deg,#fff 20%,#38bdf8 40%,#c4b5fd 60%,#fff 80%);background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 5s linear infinite;filter:drop-shadow(0 0 18px #38bdf866)}
+.intro-card .badge-pill{margin-bottom:18px}
+.feat{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 26px}
+.feat span{padding:8px 14px;border-radius:12px;background:#38bdf814;border:1px solid #38bdf844;color:#bae6fd;font-weight:700;font-size:14.5px}
+.btn-mulai{padding:16px 56px;font-size:18px;animation:pulse 2.2s infinite;background:linear-gradient(135deg,#0ea5e9,#8b5cf6 60%,#0d9488)}
+.kbd-hint{margin-top:18px;font-size:12.5px;color:#7d93b2;letter-spacing:.07em}
+.hud-top{border:1.5px solid transparent;box-shadow:0 18px 50px #000a,0 0 44px #38bdf822;
+  background:linear-gradient(#0c1a30f2,#0a1426f2) padding-box,linear-gradient(120deg,#38bdf8bb,#a855f777,#14b8a6bb) border-box}
+#phaseBadge{font-size:clamp(10.5px,1vw,13px);letter-spacing:.14em;text-shadow:0 0 12px #38bdf8}
+.chip{font-size:10.5px;letter-spacing:.05em}
+.q-main{font-weight:700;font-size:clamp(18px,2.5vw,35px);text-shadow:0 2px 20px #38bdf844}
+.q-main.swap{animation:qIn .55s cubic-bezier(.2,.9,.3,1)}
+.q-sub{font-size:clamp(13.5px,1.3vw,17px)}
+.timer-track{height:10px}
+.timer-fill{box-shadow:0 0 14px #38bdf8aa}.timer-fill.warn{box-shadow:0 0 16px #ef4444}
+.arena{transition:box-shadow .4s}
+.arena::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 52%,#020611b0 100%),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px)}
+body[data-state=PREP] .arena{box-shadow:inset 0 0 0 3px #fbbf2466,inset 0 0 150px #fbbf2422}
+body[data-state=ANSWERING] .arena{box-shadow:inset 0 0 0 3px #38bdf877,inset 0 0 160px #38bdf833}
+body[data-state=REVIEW] .arena{box-shadow:inset 0 0 0 3px #a78bfa66,inset 0 0 150px #a78bfa22}
+.arena.shake{animation:shake .45s}
+.flash{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0}
+.flash.good{background:radial-gradient(circle,#10b98166,transparent 72%);animation:fl .9s}
+.flash.bad{background:radial-gradient(circle,#f43f5e66,transparent 72%);animation:fl .9s}
+#bigCount{position:absolute;left:50%;top:54%;z-index:5;pointer-events:none;opacity:0;font:900 clamp(80px,17vw,210px)/1 'Orbitron',sans-serif;
+  color:#fff;text-shadow:0 0 36px #38bdf8,0 0 90px #a855f7;white-space:nowrap}
+#bigCount.show{animation:bump .85s ease-out both}
+.banner-pop{font-family:'Orbitron',sans-serif;font-weight:900;box-shadow:0 20px 60px #000c,0 0 50px currentColor}
+.hand-card{box-shadow:0 8px 30px #0008}.hand-icon{filter:drop-shadow(0 0 8px currentColor)}
+.team-pill{font-size:11px;box-shadow:0 6px 20px #0007}
+.dock{background:linear-gradient(#0a1426,#060d1a)}
+button{font-family:inherit;letter-spacing:.02em}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 18px #38bdf844}
+button.primary{box-shadow:0 6px 22px #0ea5e955}
+.modal{background:linear-gradient(#122646,#0c1a30);border-color:#4a6fa5}
+.overlay.show .modal{animation:rise .35s cubic-bezier(.2,.9,.3,1)}
+.tile{transition:transform .2s,border-color .2s}.tile:hover{transform:translateY(-3px);border-color:#38bdf8}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
+</style>
+</head>
+<body>
+
+<!-- Halaman Intro Awal Game -->
+<section class="intro-screen" id="introScreen"><canvas id="introFx"></canvas>
+  <div class="intro-card">
+    <div class="badge-pill">✦ Pro Edition · 1P · 2P · Tim</div><h1 class="intro-title">CODING & AI<br>PALM CHALLENGE</h1>
+    <p class="intro-desc">Kuis interaktif Benar / Salah berbasis kamera.</p>
+    <p class="intro-sub">Angkat telapak tangan terbuka untuk menjawab secara langsung di depan layar!</p>
+    <div class="feat"><span>✋ Kontrol Gestur</span><span>🎵 Musik Dinamis</span><span>🏆 Babak Final 2×</span></div><button type="button" class="btn-mulai" id="enterGameBtn">▶ MULAI</button><div class="kbd-hint">Kreator: Andriansyah Qutby</div>
+  </div>
+</section>
+
+<main class="arena" id="arena">
+  <video id="cam" autoplay playsinline muted></video>
+  <canvas id="overlayCanvas"></canvas>
+
+  <div class="splash" id="splash">
+    <div class="badge-pill">✋ 1 Pemain · 2 Pemain · Mode Tim</div>
+    <h2>AI & CODING PALM CHALLENGE</h2>
+    <p id="splashMsg">Pilih mode permainan lalu klik Aktifkan Kamera untuk mulai menggunakan kamera.</p>
+    <div class="mode-picker" id="splashModePicker">
+      <button type="button" class="mode-btn active" data-mode="1P">👤 1 Pemain</button>
+      <button type="button" class="mode-btn" data-mode="2P">👥 2 Pemain</button>
+      <button type="button" class="mode-btn" data-mode="TEAM">🏫 Mode Tim (20–50)</button>
+    </div>
+    <div class="splash-actions">
+      <button type="button" class="primary" id="retryCamBtn">Aktifkan Kamera</button>
+    </div>
+  </div>
+
+  <section class="hud-top">
+    <div class="hud-header">
+      <span id="phaseBadge">SIAP</span>
+      <div class="hud-chips">
+        <span class="chip mode" id="modeBadge">MODE: 1 PEMAIN</span>
+        <span class="chip topic" id="topicBadge">TOPIK: UMUM</span>
+        <span class="chip" id="qProgress">SOAL 0 / 15</span>
+        <span class="chip" id="timerText">SIAP</span>
+        <span class="chip" id="activeCount">TELAPAK: 0</span>
+      </div>
+    </div>
+    <div class="q-main" id="questionText">Klik Aktifkan Kamera atau Mulai Kuis untuk memulai.</div>
+    <div class="q-sub" id="subHint">Pilih mode lalu tekan Aktifkan Kamera atau Mulai Kuis.</div>
+    <div class="timer-track"><div class="timer-fill" id="timerBar"></div></div>
+  </section>
+
+  <div class="banner-pop" id="bannerPop"></div><div class="flash" id="flash"></div><div id="bigCount"></div>
+  <div class="team-strip" id="teamStrip"></div>
+
+  <div class="hand-guides">
+    <div class="hand-card left" id="cardLeft">
+      <div class="hand-icon">🤚</div>
+      <div>
+        <div class="hand-title">TANGAN KIRI = SALAH</div>
+        <div class="hand-desc">Tahan telapak terbuka 0,8 dtk</div>
+      </div>
+    </div>
+    <div class="hand-card right" id="cardRight">
+      <div class="hand-icon">✋</div>
+      <div>
+        <div class="hand-title">TANGAN KANAN = BENAR</div>
+        <div class="hand-desc">Tahan telapak terbuka 0,8 dtk</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="dock">
+  <button type="button" class="primary" id="startBtn">▶ Mulai Kuis</button>
+  <button type="button" class="accent" id="modeMenuBtn">👥 Mode: 1P</button>
+  <button type="button" id="editNamesBtn">✏️ Nama</button>
+  <button type="button" id="editQuestionsBtn">📝 Soal</button>
+  <button type="button" id="pauseBtn" disabled>⏸ Jeda</button>
+  <button type="button" id="nextBtn" disabled>⏭ Lanjut</button>
+  <button type="button" id="resetBtn" class="danger">↺ Reset</button>
+  <button type="button" id="howBtn">Panduan</button>
+  <button type="button" id="scoreBtn">Klasemen</button>
+  <button type="button" id="settingsBtn">Pengaturan</button>
+  <button type="button" id="fullBtn">⛶ Layar Penuh</button>
+  <button type="button" id="sfxBtn">🔊 SFX: ON</button>
+  <button type="button" id="musicBtn">♫ Musik: OFF</button>
+</nav>
+
+<canvas id="fxCanvas"></canvas>
+<div class="overlay" id="modalOverlay">
+  <section class="modal">
+    <button type="button" class="close" id="closeModalBtn">Tutup ✕</button>
+    <div id="modalBody"></div>
+  </section>
+</div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const video=$("cam");
+const canvas=$("overlayCanvas");
+const ctx=canvas.getContext("2d");
+
+const PREP_MS=2200;
+const HOLD_TO_LOCK_MS=800;
+const DETECT_INTERVAL_MS=65;
+const DEFAULT_REVIEW_MS=4200;
+
+let stream=null,recognizer=null,running=false,initializing=false;
+let GestureRecognizerCls=null,FilesetResolverCls=null;
+let state="IDLE";
+let prePauseState=null,pausedRemainingMs=0;
+let playMode="1P";
+let qIndex=0,roundSeconds=12,minConf=.62,swapHands=false,maxHands=6,shuffleQuestions=false;
+let teamCount=4,quorumPerTeam=2,showZoneLines=true;
+let phaseDeadline=0,reviewTimeout=null,lastDetect=0,bannerTimer=null;
+
+const NAMES_KEY="palm_challenge_custom_names_v1";
+const QUESTIONS_KEY="palm_challenge_custom_questions_v1";
+
+let customNames={
+  solo:"Pemain 1",
+  duo:["Pemain 1 (Kiri)","Pemain 2 (Kanan)"],
+  teams:["Tim A","Tim B","Tim C","Tim D","Tim E","Tim F"]
+};
+
+const baseQuestions=[
+  ["Koding hanya dapat diajarkan kepada peserta didik yang memiliki kemampuan matematika dan komputer yang tinggi.", false, "Salah! Koding melatih berpikir logis dan komputasional yang dapat dikenalkan bertahap sejak dini.", "Koding & Inklusi"],
+  ["Integrasi koding dalam pembelajaran dapat melatih kemampuan berpikir logis, sistematis, dan pemecahan masalah peserta didik.", true, "Benar! Koding membantu peserta didik menyusun langkah runtut dan memecahkan masalah.", "Computational Thinking"],
+  ["Guru harus menguasai bahasa pemrograman tingkat tinggi sebelum dapat mengintegrasikan koding dalam pembelajaran.", false, "Salah! Guru dapat memulai dari konsep dasar, logika urutan langkah, atau aktivitas unplugged.", "Koding Dasar"],
+  ["Kecerdasan Artifisial (AI) dapat membantu guru menyusun bahan ajar, membuat soal, dan merancang aktivitas pembelajaran.", true, "Benar! AI dapat menjadi asisten pendukung perancangan materi dan variasi aktivitas belajar.", "Pemanfaatan AI"],
+  ["Semua informasi dan jawaban yang dihasilkan AI dapat langsung digunakan tanpa perlu diperiksa kebenarannya.", false, "Salah! Output AI perlu diverifikasi dan disesuaikan agar akurat serta sesuai konteks.", "Etika & Verifikasi AI"],
+  ["Pemanfaatan AI dalam pembelajaran dapat membantu guru menyesuaikan materi dengan kebutuhan dan kemampuan peserta didik.", true, "Benar! AI membantu memvariasikan tingkat kesulitan dan pendekatan materi sesuai kebutuhan belajar.", "Pembelajaran Adaptif"],
+  ["Koding dan AI hanya relevan untuk mata pelajaran Informatika, sehingga tidak perlu diintegrasikan ke mata pelajaran lainnya.", false, "Salah! Koding dan AI dapat diterapkan lintas mata pelajaran sebagai alat bantu berpikir dan berkarya.", "Integrasi Mapel"],
+  ["Guru dapat mengintegrasikan konsep koding melalui aktivitas sederhana seperti menyusun urutan instruksi, mengenali pola, dan pemecahan masalah.", true, "Benar! Urutan langkah, pengenalan pola, dan pemecahan masalah adalah fondasi berpikir komputasional.", "Koding Dasar"],
+  ["Penggunaan AI secara berlebihan tanpa pendampingan dapat mengurangi kesempatan peserta didik untuk berpikir mandiri dan kritis.", true, "Benar! Pendampingan guru penting agar peserta didik tetap aktif bernalar dan mengevaluasi hasil.", "Pendampingan Belajar"],
+  ["AI dapat menggantikan sepenuhnya peran guru dalam mendidik, membimbing, dan membentuk karakter peserta didik.", false, "Salah! Empati, keteladanan, dan pembinaan karakter tetap menjadi peran utama guru.", "Peran Guru"],
+  ["Guru perlu mengajarkan etika, keamanan data, dan tanggung jawab dalam menggunakan teknologi AI kepada peserta didik.", true, "Benar! Literasi digital mencakup etika, privasi/keamanan data, serta tanggung jawab penggunaan AI.", "Etika & Keamanan Data"],
+  ["Pembelajaran berbasis koding harus selalu menggunakan komputer atau laptop.", false, "Salah! Konsep koding dapat dipelajari lewat aktivitas unplugged, kartu/permainan, maupun perangkat digital.", "Koding Unplugged"],
+  ["Guru dapat menggunakan AI untuk mengembangkan ide proyek pembelajaran yang kreatif, kontekstual, dan menarik.", true, "Benar! AI membantu mengeksplorasi ide proyek yang kontekstual dengan kehidupan peserta didik.", "Proyek & Kreativitas"],
+  ["Hasil karya yang dibuat dengan bantuan AI tetap memerlukan kreativitas, evaluasi, dan tanggung jawab dari penggunanya.", true, "Benar! Pengguna tetap memegang kendali kreatif, mengecek kualitas, dan bertanggung jawab atas hasilnya.", "Tanggung Jawab AI"],
+  ["Integrasi koding dan AI dalam pembelajaran bukan sekadar mengenalkan teknologi, tetapi juga membekali peserta didik dengan keterampilan untuk menghadapi tantangan masa depan.", true, "Benar! Tujuannya membekali literasi digital, berpikir kritis, dan adaptasi di era modern.", "Keterampilan Masa Depan"]
+];
+let questionsBank=baseQuestions.map(q=>[...q]);
+let activeQuestions=questionsBank.map(q=>[...q]);
+
+function loadCustomNames(){
+  try{
+    const raw=localStorage.getItem(NAMES_KEY);
+    if(!raw)return;
+    const parsed=JSON.parse(raw);
+    if(typeof parsed.solo==="string"&&parsed.solo.trim())customNames.solo=parsed.solo.trim();
+    if(Array.isArray(parsed.duo)&&parsed.duo.length===2){
+      customNames.duo=parsed.duo.map((n,i)=>String(n||"").trim()||`Pemain ${i+1}`);
+    }
+    if(Array.isArray(parsed.teams)&&parsed.teams.length>=2){
+      const letters=["A","B","C","D","E","F"];
+      customNames.teams=parsed.teams.slice(0,6).map((n,i)=>String(n||"").trim()||`Tim ${letters[i]||i+1}`);
+    }
+  }catch(_){}
+}
+
+function saveCustomNames(){
+  try{localStorage.setItem(NAMES_KEY,JSON.stringify(customNames))}catch(_){}
+}
+
+function loadCustomQuestions(){
+  try{
+    const raw=localStorage.getItem(QUESTIONS_KEY);
+    if(!raw)return;
+    const parsed=JSON.parse(raw);
+    if(Array.isArray(parsed)&&parsed.length>0){
+      const clean=parsed
+        .map(item=>Array.isArray(item)?[
+          String(item[0]||"").trim(),
+          Boolean(item[1]),
+          String(item[2]||"").trim()||(Boolean(item[1])?"Pernyataan ini Benar.":"Pernyataan ini Salah."),
+          String(item[3]||"").trim()||"Koding & AI"
+        ]:null)
+        .filter(item=>item&&item[0].length>0);
+      if(clean.length>0){
+        questionsBank=clean;
+        activeQuestions=questionsBank.map(q=>[...q]);
+      }
+    }
+  }catch(_){}
+}
+
+function saveCustomQuestions(){
+  try{localStorage.setItem(QUESTIONS_KEY,JSON.stringify(questionsBank))}catch(_){}
+}
+
+function getDefaultNamesForMode(mode,count){
+  const letters=["A","B","C","D","E","F"];
+  if(mode==="1P")return ["Pemain 1"];
+  if(mode==="2P")return ["Pemain 1 (Kiri)","Pemain 2 (Kanan)"];
+  return Array.from({length:count},(_,i)=>`Tim ${letters[i]||i+1}`);
+}
+
+let groupLabels=[];
+let groupScores=new Map();
+let groupHold=new Map();
+let groupLocked=new Map();
+let groupRoundCounts=new Map();
+let stats={totalLocks:0,correctLocks:0};
+let liveHands=[];
+
+let sfxCtx=null,sfxOn=true,bgmCtx=null,bgmOn=false,bgmTimer=null,bgmStep=0,nextNoteTime=0;
+
+function isModalOpen(){return $("modalOverlay").classList.contains("show")}
+function getSlotCount(){return playMode==="1P"?1:(playMode==="2P"?2:teamCount)}
+function getQuorumRequired(){return (playMode==="1P"||playMode==="2P")?1:quorumPerTeam}
+function getModeLabel(){return playMode==="1P"?"1 PEMAIN":(playMode==="2P"?"2 PEMAIN":`TIM (${teamCount})`)}
+
+function updateProgressChip(){
+  const shownNum=state==="IDLE"?0:Math.min(qIndex+1,activeQuestions.length);
+  $("qProgress").textContent=`SOAL ${shownNum} / ${activeQuestions.length}`;
+}
+
+function syncGroupLabelsOnly(){
+  const count=getSlotCount();
+  if(playMode==="1P"){
+    groupLabels=[customNames.solo||"Pemain 1"];
+  }else if(playMode==="2P"){
+    groupLabels=[customNames.duo[0]||"Pemain 1 (Kiri)",customNames.duo[1]||"Pemain 2 (Kanan)"];
+  }else{
+    const letters=["A","B","C","D","E","F"];
+    groupLabels=Array.from({length:count},(_,i)=>customNames.teams[i]||`Tim ${letters[i]||i+1}`);
+  }
+}
+
+function initSlots(preserveScores=false){
+  const count=getSlotCount();
+  const prevScores=preserveScores?new Map(groupScores):new Map();
+  syncGroupLabelsOnly();
+  groupScores.clear();groupHold.clear();groupLocked.clear();groupRoundCounts.clear();
+  for(let i=0;i<count;i++){
+    groupScores.set(i,prevScores.get(i)||0);
+    groupRoundCounts.set(i,{ben:0,sal:0});
+  }
+  $("modeBadge").textContent="MODE: "+getModeLabel();
+  $("modeMenuBtn").textContent="👥 Mode: "+(playMode==="1P"?"1P":playMode==="2P"?"2P":"Tim");
+  syncSplashModeButtons();
+  renderSlotStrip();
+  updateActiveCountChip();
+  updateProgressChip();
+}
+
+function updateActiveCountChip(){
+  const q=getQuorumRequired();
+  $("activeCount").textContent=playMode==="TEAM"?`TELAPAK: ${liveHands.length} · KUORUM: ${q}`:`TELAPAK: ${liveHands.length}`;
+}
+
+function renderSlotStrip(){
+  const strip=$("teamStrip");
+  const count=getSlotCount();
+  const q=getQuorumRequired();
+  strip.innerHTML=Array.from({length:count},(_,i)=>{
+    const pts=groupScores.get(i)||0;
+    const locked=groupLocked.get(i);
+    const cnt=groupRoundCounts.get(i)||{ben:0,sal:0};
+    const cls=locked==="BENAR"?"locked-ben":(locked==="SALAH"?"locked-sal":"");
+    const statusTxt=locked?`🔒 ${locked}`:(playMode==="TEAM"?`✋${cnt.ben} / 🤚${cnt.sal} (min ${q})`:"siap");
+    return `<div class="team-pill ${cls}"><span>${escapeHtml(groupLabels[i])}</span><span>${pts} pt</span><small style="opacity:.85">${statusTxt}</small></div>`;
+  }).join("");
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function setPlayMode(newMode){
+  if(playMode===newMode)return;
+  playMode=newMode;
+  if(playMode==="1P")maxHands=Math.min(maxHands,4);
+  else if(playMode==="2P")maxHands=Math.max(4,Math.min(maxHands,6));
+  else maxHands=Math.max(8,maxHands);
+  initSlots(false);
+  if(state!=="IDLE"&&state!=="FINISHED"){
+    clearTimers();state="IDLE";prePauseState=null;qIndex=0;
+    $("phaseBadge").textContent="MODE BERUBAH · SIAP";
+    updateProgressChip();
+    $("qProgress").classList.remove("bonus");
+    $("timerText").textContent="SIAP";
+    $("timerBar").style.width="100%";
+    $("timerBar").classList.remove("warn");
+    $("questionText").textContent=`Mode ${getModeLabel()} dipilih. Tekan Mulai Kuis!`;
+    updateControlButtons();
+  }else if(state==="IDLE"){
+    $("subHint").textContent=getModeHint();
+  }
+}
+
+function getModeHint(){
+  if(playMode==="1P")return `${groupLabels[0]||"Pemain 1"}: Angkat ✋ Tangan Kanan = BENAR, 🤚 Tangan Kiri = SALAH (tahan 0,8 dtk).`;
+  if(playMode==="2P")return `2 Pemain (${groupLabels[0]} di Kiri, ${groupLabels[1]} di Kanan). Tahan telapak 0,8 dtk.`;
+  return `Mode Tim: Minimal ${quorumPerTeam} telapak terbuka per zona tim selama 0,8 detik untuk mengunci jawaban.`;
+}
+
+function syncSplashModeButtons(){
+  document.querySelectorAll("#splashModePicker .mode-btn").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.mode===playMode);
+  });
+}
+
+function prepareQuestions(){
+  activeQuestions=questionsBank.map(q=>[...q]);
+  if(shuffleQuestions){
+    for(let i=activeQuestions.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [activeQuestions[i],activeQuestions[j]]=[activeQuestions[j],activeQuestions[i]];
+    }
+  }
+}
+
+function getSfx(){
+  if(!sfxCtx)sfxCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(sfxCtx.state==="suspended")sfxCtx.resume();
+  return sfxCtx;
+}
+function playTone(freq,dur=.12,type="sine",vol=.06,delay=0){
+  if(!sfxOn)return;
+  try{
+    const c=getSfx(),t=c.currentTime+delay;
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(c.destination);
+    o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+function playLockSfx(){playTone(587.33,.08,"triangle",.07,0);playTone(880,.14,"triangle",.08,.07)}
+function playWinSfx(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>playTone(f,.18,"triangle",.07,i*.08))}
+function playEncourageSfx(){playTone(392,.14,"sine",.05,0);playTone(440,.18,"sine",.05,.13)}
+
+function startBgm(){
+  try{
+    if(!bgmCtx){
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      bgmCtx=new Ctx({latencyHint:"playback"});
+    }
+    if(bgmCtx.state==="suspended")bgmCtx.resume();
+  }catch(e){return}
+  bgmOn=true;$("musicBtn").textContent="♫ Musik: ON";
+  if(bgmTimer)clearInterval(bgmTimer);
+  const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,698.46,587.33];
+  const bass=[130.81,130.81,164.81,164.81,174.61,174.61,146.83,146.83];
+  const stepSec=.15,lookahead=.2;
+  nextNoteTime=bgmCtx.currentTime+.05;
+  bgmTimer=setInterval(()=>{
+    if(!bgmOn||!bgmCtx||document.hidden)return;
+    if(bgmCtx.state==="suspended")bgmCtx.resume();
+    while(nextNoteTime<bgmCtx.currentTime+lookahead){
+      const i=bgmStep%melody.length,w=nextNoteTime;
+      const o=bgmCtx.createOscillator(),g=bgmCtx.createGain();
+      o.type="triangle";o.frequency.value=melody[i];
+      g.gain.setValueAtTime(.0001,w);g.gain.exponentialRampToValueAtTime(.03,w+.015);g.gain.exponentialRampToValueAtTime(.0001,w+.14);
+      o.connect(g);g.connect(bgmCtx.destination);o.start(w);o.stop(w+.15);
+      if(bgmStep%4===0){
+        const ob=bgmCtx.createOscillator(),gb=bgmCtx.createGain();
+        ob.type="sine";ob.frequency.value=bass[(bgmStep/2)%bass.length|0];
+        gb.gain.setValueAtTime(.0001,w);gb.gain.exponentialRampToValueAtTime(.042,w+.02);gb.gain.exponentialRampToValueAtTime(.0001,w+.24);
+        ob.connect(gb);gb.connect(bgmCtx.destination);ob.start(w);ob.stop(w+.25);
+      }
+      bgmStep++;nextNoteTime+=stepSec;
+    }
+  },50);
+}
+function stopBgm(){bgmOn=false;if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}$("musicBtn").textContent="♫ Musik: OFF"}
+$("musicBtn").onclick=()=>bgmOn?stopBgm():startBgm();
+$("sfxBtn").onclick=()=>{sfxOn=!sfxOn;$("sfxBtn").textContent=sfxOn?"🔊 SFX: ON":"🔇 SFX: OFF"};
+
+function syncCanvasSize(){
+  if(video.videoWidth&&video.videoHeight){
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+  }
+}
+video.addEventListener("loadedmetadata",syncCanvasSize);
+window.addEventListener("resize",syncCanvasSize);
+
+async function ensureVisionLoaded(){
+  if(GestureRecognizerCls&&FilesetResolverCls)return;
+  const mod=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+  GestureRecognizerCls=mod.GestureRecognizer;
+  FilesetResolverCls=mod.FilesetResolver;
+}
+
+async function initCamera(){
+  if(initializing)return;
+  initializing=true;
+  $("retryCamBtn").disabled=true;
+  $("phaseBadge").textContent="MENGAKTIFKAN KAMERA…";
+  $("questionText").textContent="Menghubungkan kamera dan model deteksi telapak tangan…";
+  $("subHint").textContent="Izinkan akses kamera pada pop-up browser.";
+
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      throw new Error("Browser tidak mendukung akses kamera atau halaman dibuka tanpa HTTPS / localhost.");
+    }
+    if(stream){stream.getTracks().forEach(t=>t.stop())}
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720}},
+      audio:false
+    });
+    video.srcObject=stream;
+    await video.play();
+    syncCanvasSize();
+
+    $("splash").classList.add("hidden");
+    $("phaseBadge").textContent="MEMUAT DETEKSI TELAPAK…";
+
+    if(!recognizer){
+      await ensureVisionLoaded();
+      const vision=await FilesetResolverCls.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      recognizer=await GestureRecognizerCls.createFromOptions(vision,{
+        baseOptions:{
+          modelAssetPath:"https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",
+          delegate:"GPU"
+        },
+        runningMode:"VIDEO",
+        numHands:maxHands,
+        minHandDetectionConfidence:.52,
+        minHandPresenceConfidence:.52,
+        minTrackingConfidence:.52
+      });
+    }
+
+    if(!running){running=true;requestAnimationFrame(mainLoop)}
+    if(state==="IDLE"){
+      $("phaseBadge").textContent="KAMERA AKTIF · SIAP";
+      $("questionText").textContent=`Mode ${getModeLabel()} siap dimainkan!`;
+      $("subHint").textContent=getModeHint();
+    }
+    updateControlButtons();
+  }catch(err){
+    $("splash").classList.remove("hidden");
+    $("phaseBadge").textContent="KAMERA BELUM AKTIF";
+    $("splashMsg").textContent="Kamera belum aktif: "+err.message+" Pastikan kamera tersambung dan klik Aktifkan Kamera lagi.";
+  }finally{
+    initializing=false;
+    $("retryCamBtn").disabled=false;
+  }
+}
+$("retryCamBtn").onclick=initCamera;
+
+function enterMainGame(){
+  try{getSfx()}catch(_){}
+  const intro=$("introScreen");
+  if(intro){
+    intro.classList.add("hidden");
+    intro.style.display="none";
+  }
+  if(!stream){
+    initCamera();
+  }else if(!running){
+    running=true;
+    requestAnimationFrame(mainLoop);
+  }
+}
+$("enterGameBtn").addEventListener("click",enterMainGame);
+
+function getSlotFromX(wristX){
+  const count=getSlotCount();
+  if(count<=1)return 0;
+  const displayX=swapHands?(1-wristX):wristX;
+  const clamped=Math.max(0,Math.min(.9999,displayX));
+  return Math.min(count-1,Math.floor(clamped*count));
+}
+
+function evaluateSlotLock(slotIdx,choice,countInSlot,now){
+  const q=getQuorumRequired();
+  if(state!=="ANSWERING"||groupLocked.has(slotIdx)){
+    return {progress:groupLocked.has(slotIdx)?1:0,status:groupLocked.has(slotIdx)?`TERKUNCI: ${groupLocked.get(slotIdx)}`:"MENUNGGU"};
+  }
+  if(countInSlot<q){
+    groupHold.delete(slotIdx);
+    return {progress:0,status:playMode==="TEAM"?`${countInSlot}/${q}`:choice};
+  }
+  const cur=groupHold.get(slotIdx);
+  if(!cur||cur.answer!==choice){
+    groupHold.set(slotIdx,{answer:choice,startTime:now});
+    return {progress:0,status:`TAHAN ${choice}…`};
+  }
+  const progress=Math.min(1,(now-cur.startTime)/HOLD_TO_LOCK_MS);
+  if(progress>=1){
+    groupLocked.set(slotIdx,choice);
+    groupHold.delete(slotIdx);
+    stats.totalLocks++;
+    playLockSfx();
+    renderSlotStrip();
+    return {progress:1,status:`TERKUNCI: ${choice}`};
+  }
+  return {progress,status:`KUNCI ${choice} ${Math.round(progress*100)}%`};
+}
+
+function processGestureResult(res,now){
+  const gestures=res.gestures||[];
+  const hands=res.handedness||[];
+  const landmarks=res.landmarks||[];
+  const openPalms=[];
+  const count=getSlotCount();
+  const q=getQuorumRequired();
+  const counts=Array.from({length:count},()=>({ben:0,sal:0}));
+  const limit=Math.min(gestures.length,maxHands);
+
+  for(let i=0;i<limit;i++){
+    const g=gestures[i]?.[0],h=hands[i]?.[0],lm=landmarks[i];
+    if(!g||!h||!lm)continue;
+    if(g.categoryName==="Open_Palm"&&g.score>=minConf){
+      const isRight=swapHands?(h.categoryName==="Left"):(h.categoryName==="Right");
+      const answer=isRight?"BENAR":"SALAH";
+      const slotIdx=getSlotFromX(lm[0].x);
+      if(answer==="BENAR")counts[slotIdx].ben++;
+      else counts[slotIdx].sal++;
+      openPalms.push({answer,isRight,slotIdx,landmarks:lm,score:g.score});
+    }
+  }
+
+  for(let i=0;i<count;i++)groupRoundCounts.set(i,{ben:counts[i].ben,sal:counts[i].sal});
+  liveHands=openPalms;
+  updateActiveCountChip();
+
+  let anyLeft=false,anyRight=false;
+  openPalms.forEach(p=>{if(p.isRight)anyRight=true;else anyLeft=true});
+  $("cardLeft").classList.toggle("lit",anyLeft);
+  $("cardRight").classList.toggle("lit",anyRight);
+
+  const slotStatusMap=new Map();
+  for(let i=0;i<count;i++){
+    const c=counts[i];
+    if(groupLocked.has(i)){
+      slotStatusMap.set(i,{progress:1,status:`TERKUNCI: ${groupLocked.get(i)}`});
+    }else if(c.ben>=q&&c.ben>=c.sal){
+      slotStatusMap.set(i,evaluateSlotLock(i,"BENAR",c.ben,now));
+    }else if(c.sal>=q){
+      slotStatusMap.set(i,evaluateSlotLock(i,"SALAH",c.sal,now));
+    }else{
+      groupHold.delete(i);
+      slotStatusMap.set(i,{progress:0,status:playMode==="1P"?"MENUNGGU":`${groupLabels[i]} · ✋${c.ben}/🤚${c.sal}`});
+    }
+  }
+
+  liveHands=openPalms.map(p=>{
+    const st=slotStatusMap.get(p.slotIdx)||{progress:0,status:p.answer};
+    const prefix=playMode==="1P"?"":`${groupLabels[p.slotIdx]} · `;
+    return {...p,progress:st.progress,statusText:`${prefix}${st.status}`};
+  });
+  renderSlotStrip();
+}
+
+const HAND_CONNECTIONS=[
+  [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20],[0,17]
+];
+
+function drawRoundRect(context,x,y,w,h,r){
+  const radius=Math.min(r,w/2,h/2);
+  context.beginPath();
+  context.moveTo(x+radius,y);
+  context.arcTo(x+w,y,x+w,y+h,radius);
+  context.arcTo(x+w,y+h,x,y+h,radius);
+  context.arcTo(x,y+h,x,y,radius);
+  context.arcTo(x,y,x+w,y,radius);
+  context.closePath();
+}
+
+function slotVisualCanvasX(slotIdx,count){
+  const zoneW=canvas.width/count;
+  const visualIndex=!swapHands?(count-1-slotIdx):slotIdx;
+  return visualIndex*zoneW+zoneW/2;
+}
+
+function renderZones(){
+  const count=getSlotCount();
+  if(!showZoneLines||count<=1)return;
+  const zoneW=canvas.width/count;
+  ctx.save();
+  for(let i=1;i<count;i++){
+    const x=i*zoneW;
+    ctx.strokeStyle="rgba(148,163,184,0.38)";
+    ctx.setLineDash([8,8]);
+    ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for(let slotIdx=0;slotIdx<count;slotIdx++){
+    const midX=slotVisualCanvasX(slotIdx,count),midY=canvas.height*0.68;
+    ctx.save();ctx.translate(midX,midY);if(!swapHands)ctx.scale(-1,1);
+    const locked=groupLocked.get(slotIdx);
+    ctx.font="bold 18px sans-serif";ctx.textAlign="center";
+    ctx.fillStyle=locked==="BENAR"?"rgba(110,231,183,0.9)":(locked==="SALAH"?"rgba(253,164,175,0.9)":"rgba(226,232,240,0.62)");
+    ctx.fillText(locked?`${groupLabels[slotIdx]}: ${locked}`:groupLabels[slotIdx],0,0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function renderOverlay(){
+  if(video.videoWidth&&canvas.width!==video.videoWidth)syncCanvasSize();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!canvas.width)return;
+  renderZones();
+  if(!liveHands.length)return;
+  const gameStarted=(state!=="IDLE");
+
+  liveHands.forEach(h=>{
+    const color=h.isRight?"#10b981":"#f43f5e";
+    const lm=h.landmarks;
+    if(!gameStarted){
+      ctx.strokeStyle=color;ctx.lineWidth=3;
+      HAND_CONNECTIONS.forEach(([a,b])=>{
+        ctx.beginPath();ctx.moveTo(lm[a].x*canvas.width,lm[a].y*canvas.height);ctx.lineTo(lm[b].x*canvas.width,lm[b].y*canvas.height);ctx.stroke();
+      });
+      ctx.fillStyle="#ffffff";
+      lm.forEach(pt=>{ctx.beginPath();ctx.arc(pt.x*canvas.width,pt.y*canvas.height,4,0,Math.PI*2);ctx.fill()});
+    }
+    const cx=lm[9].x*canvas.width,cy=lm[9].y*canvas.height;
+    if(state==="ANSWERING"&&h.progress>0){
+      ctx.beginPath();ctx.arc(cx,cy,32,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,0.25)";ctx.lineWidth=6;ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,32,-Math.PI/2,-Math.PI/2+Math.PI*2*h.progress);ctx.strokeStyle=h.progress>=1?"#fbbf24":color;ctx.lineWidth=6;ctx.stroke();
+    }
+    if(!gameStarted||state==="ANSWERING"){
+      ctx.save();ctx.translate(cx,cy-42);if(!swapHands)ctx.scale(-1,1);
+      const label=h.statusText;ctx.font="bold 14px sans-serif";
+      const w=ctx.measureText(label).width+16;
+      ctx.fillStyle="rgba(6,13,26,0.88)";drawRoundRect(ctx,-w/2,-14,w,26,9);ctx.fill();
+      ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,-1);
+      ctx.restore();
+    }
+  });
+}
+
+function clearTimers(){if(reviewTimeout){clearTimeout(reviewTimeout);reviewTimeout=null}}
+function updateControlButtons(){
+  const active=(state==="PREP"||state==="ANSWERING"||state==="REVIEW"||state==="PAUSED");
+  $("pauseBtn").disabled=!active;
+  $("pauseBtn").textContent=(state==="PAUSED")?"▶ Lanjutkan":"⏸ Jeda";
+  $("nextBtn").disabled=(state==="IDLE"||state==="FINISHED");
+}
+
+function mainLoop(){
+  if(!running)return;
+  const now=performance.now();
+  if(recognizer&&video.readyState>=2&&now-lastDetect>=DETECT_INTERVAL_MS){
+    lastDetect=now;
+    const res=recognizer.recognizeForVideo(video,now);
+    processGestureResult(res,now);
+  }
+  renderOverlay();
+
+  if(state==="PREP"){
+    const rem=Math.max(0,phaseDeadline-now);
+    $("timerText").textContent="BERSIAP...";
+    $("timerBar").style.width=((rem/PREP_MS)*100)+"%";
+    if(rem<=0)beginAnswering();
+  }else if(state==="ANSWERING"){
+    const totalMs=roundSeconds*1000,rem=Math.max(0,phaseDeadline-now),secLeft=Math.ceil(rem/1000),totalSlots=getSlotCount();
+    $("timerText").textContent=playMode==="1P"?`${secLeft} DETIK · ${groupLocked.size?"TERKUNCI":"MENUNGGU"}`:`${secLeft} DETIK · TERKUNCI: ${groupLocked.size}/${totalSlots}`;
+    const pct=(rem/totalMs)*100;
+    $("timerBar").style.width=pct+"%";
+    $("timerBar").classList.toggle("warn",pct<30);
+    if(rem<=0)finishRound();
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+function showBanner(type,text){
+  const el=$("bannerPop");
+  if(bannerTimer)clearTimeout(bannerTimer);
+  const cls=type===true?"good":(type===false?"encourage":"info");
+  el.className="banner-pop show "+cls;el.textContent=text;
+  bannerTimer=setTimeout(()=>el.classList.remove("show"),2300);
+}
+
+function startRound(){
+  clearTimers();groupHold.clear();groupLocked.clear();
+  for(let i=0;i<getSlotCount();i++)groupRoundCounts.set(i,{ben:0,sal:0});
+  renderSlotStrip();
+  state="PREP";phaseDeadline=performance.now()+PREP_MS;
+  const [qText,,topic]=activeQuestions[qIndex];
+  const isBonus=qIndex>=Math.max(10,activeQuestions.length-5);
+  $("phaseBadge").textContent=isBonus?"BABAK FINAL · POIN 2×":"RONDE "+(qIndex+1);
+  $("topicBadge").textContent="TOPIK: "+topic.toUpperCase();
+  updateProgressChip();
+  $("qProgress").classList.toggle("bonus",isBonus);
+  $("questionText").textContent=qText;
+  $("subHint").textContent="Turunkan tangan sebentar… bersiap menjawab!";
+  $("timerBar").classList.remove("warn");
+  updateControlButtons();
+}
+
+function beginAnswering(){
+  state="ANSWERING";phaseDeadline=performance.now()+roundSeconds*1000;
+  $("subHint").textContent=getModeHint();
+  updateControlButtons();
+}
+
+function finishRound(){
+  clearTimers();state="REVIEW";$("timerBar").style.width="0%";$("timerText").textContent="PEMBAHASAN";
+  const [,truth,explanation]=activeQuestions[qIndex];
+  const pointsPerHit=qIndex>=Math.max(10,activeQuestions.length-5)?2:1;
+  let correctCount=0;
+  groupLocked.forEach((ans,idx)=>{
+    if((ans==="BENAR")===truth){correctCount++;stats.correctLocks++;groupScores.set(idx,(groupScores.get(idx)||0)+pointsPerHit)}
+  });
+  renderSlotStrip();
+  if(groupLocked.size>0){
+    if(correctCount>0){playWinSfx();showBanner(true,playMode==="1P"?"JAWABAN TEPAT!":`HEBAT! ${correctCount} TEPAT!`)}
+    else{playEncourageSfx();showBanner(false,"TETAP SEMANGAT!")}
+  }
+  $("questionText").textContent=`Jawaban: ${truth?"BENAR (✋ Tangan Kanan)":"SALAH (🤚 Tangan Kiri)"}`;
+  $("subHint").textContent=`${explanation} · Klik "Lanjut" atau tunggu otomatis.`;
+  updateControlButtons();
+  reviewTimeout=setTimeout(()=>advanceNext(),DEFAULT_REVIEW_MS);
+}
+
+function advanceNext(){
+  clearTimers();if(state==="IDLE"||state==="FINISHED")return;
+  qIndex++;if(qIndex<activeQuestions.length)startRound();else finishGame();
+}
+
+function togglePause(){
+  const now=performance.now();
+  if(state!=="PAUSED"){
+    if(state!=="PREP"&&state!=="ANSWERING"&&state!=="REVIEW")return;
+    prePauseState=state;
+    pausedRemainingMs=(state==="REVIEW")?DEFAULT_REVIEW_MS:Math.max(0,phaseDeadline-now);
+    clearTimers();state="PAUSED";
+    $("phaseBadge").textContent="DIJEDA";$("timerText").textContent="JEDA";
+    $("subHint").textContent='Kuis dijeda. Tekan "Lanjutkan" untuk meneruskan.';
+    updateControlButtons();
+  }else{
+    const target=prePauseState||"ANSWERING";prePauseState=null;
+    if(target==="REVIEW"){state="REVIEW";$("phaseBadge").textContent="PEMBAHASAN";reviewTimeout=setTimeout(()=>advanceNext(),Math.max(1200,pausedRemainingMs))}
+    else{state=target;phaseDeadline=now+Math.max(800,pausedRemainingMs);$("phaseBadge").textContent=(qIndex>=Math.max(10,activeQuestions.length-5))?"BABAK FINAL · POIN 2×":"RONDE "+(qIndex+1)}
+    updateControlButtons();
+  }
+}
+
+function finishGame(){
+  clearTimers();state="FINISHED";
+  $("phaseBadge").textContent="KUIS SELESAI";$("qProgress").textContent="HASIL AKHIR";$("timerText").textContent="SELESAI";
+  const ranking=[...groupScores.entries()].sort((a,b)=>b[1]-a[1]);
+  $("questionText").textContent=ranking.length?`Juara: ${groupLabels[ranking[0][0]]} (${ranking[0][1]} poin)`:"Permainan Selesai!";
+  $("subHint").textContent="Tekan Mulai Kuis untuk sesi baru atau buka Klasemen.";
+  updateControlButtons();playWinSfx();openScoreModal(true);
+}
+
+async function beginNewSession(){
+  try{getSfx()}catch(_){}
+  if(!stream){
+    await initCamera();
+    if(!stream)return;
+  }
+  if(!running){running=true;requestAnimationFrame(mainLoop)}
+  prepareQuestions();qIndex=0;initSlots(false);stats={totalLocks:0,correctLocks:0};startRound();
+}
+
+$("startBtn").onclick=beginNewSession;
+$("pauseBtn").onclick=togglePause;
+$("nextBtn").onclick=advanceNext;
+
+$("resetBtn").onclick=()=>{
+  clearTimers();state="IDLE";prePauseState=null;qIndex=0;initSlots(false);stats={totalLocks:0,correctLocks:0};
+  $("phaseBadge").textContent="DIATUR ULANG";
+  $("topicBadge").textContent="TOPIK: UMUM";updateProgressChip();
+  $("qProgress").classList.remove("bonus");$("timerText").textContent="SIAP";
+  $("timerBar").style.width="100%";$("timerBar").classList.remove("warn");
+  $("questionText").textContent="Kuis direset. Tekan Mulai Kuis kapan saja!";
+  $("subHint").textContent=getModeHint();updateControlButtons();
+};
+
+function openModeModal(){
+  openModal("Pilih Mode Permainan",`
+    <p>Pilih jumlah peserta atau format kelompok sesuai kebutuhan kelas maupun pelatihan:</p>
+    <div class="grid">
+      <div class="tile"><b>👤 1 Pemain (Solo)</b><br><small style="color:var(--muted)">Cocok untuk latihan mandiri atau 1 perwakilan di depan layar.</small><br><br><button type="button" class="${playMode==="1P"?"primary":""}" data-pick-mode="1P">Pilih 1 Pemain</button></div>
+      <div class="tile"><b>👥 2 Pemain (Duel / Berdua)</b><br><small style="color:var(--muted)">Layar terbagi 2 zona (Kiri & Kanan) untuk 2 peserta bermain bersamaan.</small><br><br><button type="button" class="${playMode==="2P"?"primary":""}" data-pick-mode="2P">Pilih 2 Pemain</button></div>
+      <div class="tile"><b>🏫 Mode Tim (20–50 Orang)</b><br><small style="color:var(--muted)">Membagi peserta menjadi ${teamCount} tim/zona dengan kuorum ${quorumPerTeam} telapak.</small><br><br><button type="button" class="${playMode==="TEAM"?"primary":""}" data-pick-mode="TEAM">Pilih Mode Tim</button></div>
+    </div>
+  `);
+}
+$("modeMenuBtn").onclick=openModeModal;
+
+function openEditNamesModal(){
+  const count=getSlotCount();
+  const fieldsHtml=Array.from({length:count},(_,i)=>{
+    const roleHint=playMode==="2P"?(i===0?"Pemain 1 · Area Kiri":"Pemain 2 · Area Kanan"):(playMode==="1P"?"Peserta Tunggal":`Zona Tim ${i+1}`);
+    return `<label class="name-field"><span>${roleHint}</span><input type="text" class="edit-slot-name" data-idx="${i}" maxlength="26" value="${escapeHtml(groupLabels[i]||"")}" placeholder="Masukkan nama…"></label>`;
+  }).join("");
+  openModal(`Ubah Nama (${getModeLabel()})`,`
+    <p>Sesuaikan nama pemain atau nama tim untuk mode <b>${getModeLabel()}</b>. Perubahan langsung diterapkan ke layar, zona, dan klasemen.</p>
+    <div class="name-grid">${fieldsHtml}</div>
+    <div class="row"><button type="button" class="primary" id="saveNamesBtn">Simpan Nama</button><button type="button" id="resetNamesBtn">Kembalikan Bawaan</button></div>
+  `);
+}
+$("editNamesBtn").onclick=openEditNamesModal;
+
+function renderQuestionEditorList(listData){
+  return listData.map((item,idx)=>`
+    <div class="q-card" data-q-idx="${idx}">
+      <div class="q-card-top">
+        <span class="q-num">SOAL #${idx+1}</span>
+        <button type="button" class="danger remove-q-btn" data-remove-idx="${idx}" style="padding:4px 10px;font-size:11.5px">Hapus</button>
+      </div>
+      <div class="q-card-fields">
+        <textarea class="q-inp-text" placeholder="Tulis pernyataan Benar / Salah…">${escapeHtml(item[0]||"")}</textarea>
+        <select class="q-inp-truth">
+          <option value="true" ${item[1]?"selected":""}>✅ BENAR</option>
+          <option value="false" ${!item[1]?"selected":""}>❌ SALAH</option>
+        </select>
+      </div>
+      <div class="q-card-sub">
+        <input type="text" class="q-inp-exp" value="${escapeHtml(item[2]||"")}" placeholder="Pembahasan singkat setelah soal…">
+        <input type="text" class="q-inp-topic" value="${escapeHtml(item[3]||"Koding & AI")}" placeholder="Topik (opsional)">
+      </div>
+    </div>
+  `).join("");
+}
+
+function collectDraftQuestionsFromModal(){
+  const cards=[...document.querySelectorAll("#qEditorList .q-card")];
+  return cards.map(card=>{
+    const text=card.querySelector(".q-inp-text")?.value.trim()||"";
+    const truth=card.querySelector(".q-inp-truth")?.value==="true";
+    const exp=card.querySelector(".q-inp-exp")?.value.trim()||(truth?"Pernyataan ini Benar.":"Pernyataan ini Salah.");
+    const topic=card.querySelector(".q-inp-topic")?.value.trim()||"Koding & AI";
+    return [text,truth,exp,topic];
+  });
+}
+
+function openEditQuestionsModal(draftList=null){
+  const data=draftList||questionsBank.map(q=>[...q]);
+  openModal("Kelola & Ubah Daftar Soal",`
+    <p>Ubah teks soal, kunci <b>Benar / Salah</b>, pembahasan, atau topik. Anda juga bisa menambah atau menghapus soal.</p>
+    <div class="row" style="margin-top:0">
+      <button type="button" class="accent" id="addQuestionBtn">+ Tambah Soal</button>
+      <button type="button" id="resetQuestionsBtn">Kembalikan Bawaan (${baseQuestions.length} Soal)</button>
+    </div>
+    <div class="q-list" id="qEditorList">${renderQuestionEditorList(data)}</div>
+    <div class="row">
+      <button type="button" class="primary" id="saveQuestionsBtn">Simpan Semua Soal</button>
+    </div>
+  `);
+}
+$("editQuestionsBtn").onclick=()=>openEditQuestionsModal();
+
+document.querySelectorAll("#splashModePicker .mode-btn").forEach(btn=>{btn.onclick=()=>setPlayMode(btn.dataset.mode)});
+
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(state==="PREP"||state==="ANSWERING"||state==="REVIEW"))togglePause()});
+
+function openModal(title,html){$("modalBody").innerHTML=`<h2>${title}</h2>${html}`;$("modalOverlay").classList.add("show")}
+$("closeModalBtn").onclick=()=>$("modalOverlay").classList.remove("show");
+$("modalOverlay").onclick=e=>{if(e.target===$("modalOverlay"))$("modalOverlay").classList.remove("show")};
+
+$("howBtn").onclick=()=>openModal("Panduan Bermain (1P / 2P / Tim)",`
+  <ol>
+    <li>Pilih mode <b>1 Pemain</b>, <b>2 Pemain</b>, atau <b>Mode Tim</b> lewat tombol <b>Mode</b>, ubah nama lewat tombol <b>Nama</b>, dan kelola soal lewat tombol <b>Soal</b>.</li>
+    <li>Setiap soal diawali jeda <b>2,2 detik</b> untuk menurunkan tangan sebelum fase menjawab.</li>
+    <li>Saat fase menjawab, angkat telapak tangan terbuka: <b>✋ Tangan Kanan = BENAR</b> atau <b>🤚 Tangan Kiri = SALAH</b>, lalu tahan <b>0,8 detik</b>.</li>
+    <li>Pada <b>2 Pemain</b>, pemain pertama menempati sisi Kiri layar dan pemain kedua sisi Kanan layar. Pada <b>Mode Tim</b>, jawaban sah jika memenuhi kuorum minimal per zona tim.</li>
+  </ol>
+`);
+
+function getSummaryText(){
+  const ranking=[...groupScores.entries()].sort((a,b)=>b[1]-a[1]);
+  const acc=stats.totalLocks?Math.round((stats.correctLocks/stats.totalLocks)*100):0;
+  return [
+    `CODING & AI PALM CHALLENGE — REKAP (${getModeLabel()})`,
+    `Soal diproses: ${Math.min(qIndex+(state==="FINISHED"?0:1),activeQuestions.length)}/${activeQuestions.length}`,
+    `Akurasi kunci: ${acc}% (${stats.correctLocks}/${stats.totalLocks})`,
+    ...ranking.map(([idx,pts],i)=>`#${i+1} ${groupLabels[idx]}: ${pts} poin`)
+  ].join("\n");
+}
+
+function openScoreModal(isFinal=false){
+  const ranking=[...groupScores.entries()].sort((a,b)=>b[1]-a[1]);
+  const acc=stats.totalLocks?Math.round((stats.correctLocks/stats.totalLocks)*100):0;
+  const listHtml=ranking.map(([idx,pts],i)=>`
+    <div class="tile"><b>#${i+1} · ${escapeHtml(groupLabels[idx])}</b><br>Skor: <b style="color:var(--amber)">${pts} poin</b><br><small style="color:var(--muted)">Ronde ini: ${groupLocked.get(idx)||"belum mengunci"}</small></div>
+  `).join("");
+  openModal(isFinal?"🏆 Klasemen & Rekap Akhir":"Klasemen & Statistik",`
+    <div class="stat-bar">
+      <div class="stat-box"><small>Mode Aktif</small><b>${getModeLabel()}</b></div>
+      <div class="stat-box"><small>Jawaban Terkunci</small><b>${stats.totalLocks}</b></div>
+      <div class="stat-box"><small>Akurasi Tepat</small><b>${acc}%</b></div>
+    </div>
+    <div class="grid">${listHtml}</div>
+    <div class="row" style="margin-top:16px"><button type="button" class="accent" id="copySummaryBtn">📋 Salin Ringkasan Hasil</button><span id="copyStatus" style="color:#6ee7b7;font-size:13px"></span></div>
+  `);
+}
+$("scoreBtn").onclick=()=>openScoreModal(false);
+
+$("settingsBtn").onclick=()=>openModal("Pengaturan Mode & Deteksi",`
+  <div class="row">
+    <label>Mode Permainan: <select id="optMode"><option value="1P" ${playMode==="1P"?"selected":""}>1 Pemain (Solo)</option><option value="2P" ${playMode==="2P"?"selected":""}>2 Pemain (Kiri & Kanan)</option><option value="TEAM" ${playMode==="TEAM"?"selected":""}>Mode Tim (20–50 Orang)</option></select></label>
+    <label>Jumlah Tim (Mode Tim): <select id="optTeams">${[2,3,4,5,6].map(n=>`<option value="${n}" ${teamCount===n?"selected":""}>${n} Tim</option>`).join("")}</select></label>
+    <label>Kuorum / Tim: <select id="optQuorum">${[1,2,3,4,5].map(n=>`<option value="${n}" ${quorumPerTeam===n?"selected":""}>${n} telapak</option>`).join("")}</select></label>
+  </div>
+  <div class="row">
+    <label>Durasi menjawab per soal: <select id="optSec"><option value="8" ${roundSeconds===8?"selected":""}>8 detik</option><option value="12" ${roundSeconds===12?"selected":""}>12 detik</option><option value="15" ${roundSeconds===15?"selected":""}>15 detik</option><option value="20" ${roundSeconds===20?"selected":""}>20 detik</option></select></label>
+    <label>Maksimal tangan diproses: <select id="optMaxHands">${[2,4,6,8,12].map(n=>`<option value="${n}" ${maxHands===n?"selected":""}>${n} tangan</option>`).join("")}</select></label>
+  </div>
+  <div class="row"><label>Sensitivitas deteksi telapak: <input type="range" id="optConf" min="45" max="85" value="${Math.round(minConf*100)}"> <b id="optConfVal">${Math.round(minConf*100)}%</b></label></div>
+  <div class="row"><label><input type="checkbox" id="optZones" ${showZoneLines?"checked":""}> Tampilkan garis pembatas zona (2 Pemain / Tim)</label></div>
+  <div class="row"><label><input type="checkbox" id="optShuffle" ${shuffleQuestions?"checked":""}> Acak urutan soal saat mulai kuis</label></div>
+  <div class="row"><label><input type="checkbox" id="optSwap" ${swapHands?"checked":""}> Mode kamera belakang (tanpa cermin & tukar orientasi tangan)</label></div>
+  <div class="row"><button type="button" class="accent" id="openNamesFromSettingsBtn">✏️ Edit Nama Pemain / Tim</button><button type="button" class="primary" id="saveOptBtn">Simpan Pengaturan</button></div>
+`);
+
+$("modalBody").addEventListener("input",e=>{if(e.target.id==="optConf")$("optConfVal").textContent=e.target.value+"%"});
+$("modalBody").addEventListener("click",async e=>{
+  if(e.target.id==="openNamesFromSettingsBtn"){openEditNamesModal();return}
+  if(e.target.id==="addQuestionBtn"){
+    const draft=collectDraftQuestionsFromModal();
+    draft.push(["",true,"Pernyataan ini Benar.","Koding & AI"]);
+    openEditQuestionsModal(draft);
+    return;
+  }
+  if(e.target.dataset.removeIdx!==undefined){
+    const remIdx=Number(e.target.dataset.removeIdx);
+    const draft=collectDraftQuestionsFromModal();
+    if(draft.length<=1){
+      showBanner("info","Minimal harus ada 1 soal.");
+      return;
+    }
+    draft.splice(remIdx,1);
+    openEditQuestionsModal(draft);
+    return;
+  }
+  if(e.target.id==="resetQuestionsBtn"){
+    questionsBank=baseQuestions.map(q=>[...q]);
+    saveCustomQuestions();
+    openEditQuestionsModal(questionsBank.map(q=>[...q]));
+    showBanner("info","Daftar soal dikembalikan ke bawaan!");
+    return;
+  }
+  if(e.target.id==="saveQuestionsBtn"){
+    const draft=collectDraftQuestionsFromModal().filter(item=>item[0].length>0);
+    if(draft.length===0){
+      showBanner("info","Isi minimal satu teks soal terlebih dahulu.");
+      return;
+    }
+    questionsBank=draft;
+    saveCustomQuestions();
+    if(state==="IDLE"||state==="FINISHED"){
+      activeQuestions=questionsBank.map(q=>[...q]);
+      qIndex=0;
+      updateProgressChip();
+      $("questionText").textContent=`Daftar soal diperbarui (${activeQuestions.length} soal). Tekan Mulai Kuis!`;
+    }else{
+      activeQuestions=questionsBank.map(q=>[...q]);
+      if(qIndex>=activeQuestions.length)qIndex=Math.max(0,activeQuestions.length-1);
+      updateProgressChip();
+    }
+    $("modalOverlay").classList.remove("show");
+    showBanner("info",`Tersimpan (${questionsBank.length} soal)!`);
+    return;
+  }
+  if(e.target.id==="saveNamesBtn"){
+    const inputs=[...document.querySelectorAll(".edit-slot-name")];
+    const defaults=getDefaultNamesForMode(playMode,getSlotCount());
+    const updated=inputs.map((inp,i)=>inp.value.trim()||defaults[i]||`Slot ${i+1}`);
+    if(playMode==="1P")customNames.solo=updated[0];
+    else if(playMode==="2P")customNames.duo=[updated[0],updated[1]];
+    else updated.forEach((val,i)=>{customNames.teams[i]=val});
+    saveCustomNames();syncGroupLabelsOnly();renderSlotStrip();
+    if(state==="IDLE"||state==="ANSWERING")$("subHint").textContent=getModeHint();
+    $("modalOverlay").classList.remove("show");showBanner("info","Nama berhasil diperbarui!");return;
+  }
+  if(e.target.id==="resetNamesBtn"){
+    const defaults=getDefaultNamesForMode(playMode,getSlotCount());
+    if(playMode==="1P")customNames.solo=defaults[0];
+    else if(playMode==="2P")customNames.duo=[...defaults];
+    else defaults.forEach((val,i)=>{customNames.teams[i]=val});
+    saveCustomNames();syncGroupLabelsOnly();renderSlotStrip();openEditNamesModal();return;
+  }
+  if(e.target.dataset.pickMode){
+    setPlayMode(e.target.dataset.pickMode);$("modalOverlay").classList.remove("show");showBanner("info",`Mode ${getModeLabel()} aktif!`);return;
+  }
+  if(e.target.id==="copySummaryBtn"){
+    try{await navigator.clipboard.writeText(getSummaryText());const st=$("copyStatus");if(st)st.textContent="Ringkasan tersalin ke clipboard!"}catch(_){}
+  }
+  if(e.target.id==="saveOptBtn"){
+    const prevMode=playMode,prevTeams=teamCount,nextMode=$("optMode").value;
+    teamCount=Number($("optTeams").value);quorumPerTeam=Number($("optQuorum").value);roundSeconds=Number($("optSec").value);
+    const nextMax=Number($("optMaxHands").value);minConf=Number($("optConf").value)/100;
+    showZoneLines=$("optZones").checked;shuffleQuestions=$("optShuffle").checked;swapHands=$("optSwap").checked;
+    video.classList.toggle("no-mirror",swapHands);canvas.classList.toggle("no-mirror",swapHands);
+    playMode=nextMode;
+    if(prevMode!==playMode||prevTeams!==teamCount||state==="IDLE"){
+      initSlots(prevMode===playMode&&state!=="IDLE");
+      if(prevMode!==playMode&&state!=="IDLE"&&state!=="FINISHED"){
+        clearTimers();state="IDLE";prePauseState=null;qIndex=0;
+        $("phaseBadge").textContent="MODE BERUBAH · SIAP";updateProgressChip();
+        $("qProgress").classList.remove("bonus");$("timerText").textContent="SIAP";
+        $("timerBar").style.width="100%";$("timerBar").classList.remove("warn");
+        $("questionText").textContent=`Mode ${getModeLabel()} dipilih. Tekan Mulai Kuis!`;
+        $("subHint").textContent=getModeHint();updateControlButtons();
+      }
+    }else{renderSlotStrip();updateActiveCountChip()}
+    if(nextMax!==maxHands){
+      maxHands=nextMax;
+      if(recognizer&&typeof recognizer.setOptions==="function"){try{await recognizer.setOptions({numHands:maxHands})}catch(_){}}
+    }
+    $("modalOverlay").classList.remove("show");showBanner("info",`Pengaturan disimpan (${getModeLabel()})!`);
+  }
+});
+
+$("fullBtn").onclick=async()=>{
+  try{if(!document.fullscreenElement)await $("arena").requestFullscreen();else await document.exitFullscreen()}catch(e){}
+};
+
+/* ===== PRO UPGRADE: FX, AUDIO, HOOKS ===== */
+const fx=$("fxCanvas"),fc=fx.getContext("2d");let parts=[];
+function fxResize(){fx.width=innerWidth;fx.height=innerHeight}fxResize();addEventListener("resize",fxResize);
+const COLS=["#38bdf8","#5eead4","#fbbf24","#a78bfa","#f472b6","#34d399"],rc=()=>COLS[Math.random()*COLS.length|0];
+function burst(x,y,n=80,pw=11){for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=(Math.random()*.7+.3)*pw;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-pw*.5,r:0,vr:(Math.random()-.5)*.4,w:5+Math.random()*7,h:3+Math.random()*5,c:rc(),l:0,m:100+Math.random()*60})}}
+function rain(ms=4000){const end=performance.now()+ms,t=setInterval(()=>{if(performance.now()>end)return clearInterval(t);for(let i=0;i<6;i++)parts.push({x:Math.random()*fx.width,y:-12,vx:(Math.random()-.5)*2.5,vy:1+Math.random()*3,r:0,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:4+Math.random()*6,c:rc(),l:0,m:300})},60)}
+(function loop(){fc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.l<p.m&&p.y<fx.height+30);
+for(const p of parts){p.l++;p.vy+=.2;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fc.save();fc.globalAlpha=Math.min(1,(p.m-p.l)/30);fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.w/2,-p.h/2,p.w,p.h);fc.restore()}
+requestAnimationFrame(loop)})();
+
+(function(){const c=$("introFx"),g=c.getContext("2d"),G="01{}<>/=AI;()[]λ∑".split("");let W,H,L=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight;L=Array.from({length:Math.round(W*H/20000)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:-.15-Math.random()*.45,g:G[Math.random()*G.length|0],s:11+Math.random()*17,a:.15+Math.random()*.35}))}
+rs();addEventListener("resize",rs);
+(function f(){if($("introScreen").classList.contains("hidden"))return;g.clearRect(0,0,W,H);
+for(const n of L){n.x+=n.vx;n.y+=n.vy;if(n.y<-20){n.y=H+20;n.x=Math.random()*W}g.font=`700 ${n.s}px Orbitron,monospace`;g.fillStyle=`rgba(125,211,252,${n.a})`;g.fillText(n.g,n.x,n.y)}
+requestAnimationFrame(f)})()})();
+
+/* Musik prosedural: pad + arpeggio + bass + drum + delay. Lebih energik saat fase menjawab */
+let bus=null,noiseBuf=null;
+function bgmSetup(){if(bus)return;const c=bgmCtx;bus=c.createGain();bus.gain.value=.85;const d=c.createDelay(1);d.delayTime.value=.268;
+const fb=c.createGain();fb.gain.value=.34;const lp=c.createBiquadFilter();lp.frequency.value=2200;const wet=c.createGain();wet.gain.value=.3;
+bus.connect(c.destination);bus.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(c.destination);
+noiseBuf=c.createBuffer(1,c.sampleRate*.2,c.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+function V(t,f,d,type,v,fl){const c=bgmCtx,o=c.createOscillator(),g=c.createGain(),F=c.createBiquadFilter();o.type=type;o.frequency.value=f;F.type="lowpass";F.frequency.value=fl||3000;
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(F);F.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)}
+function kick(t){const c=bgmCtx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.25)}
+function hat(t,v){const c=bgmCtx,s=c.createBufferSource(),g=c.createGain(),h=c.createBiquadFilter();s.buffer=noiseBuf;h.type="highpass";h.frequency.value=7000;
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(h);h.connect(g);g.connect(bus);s.start(t);s.stop(t+.06)}
+const CH=[[220,261.63,329.63,440],[174.61,220,261.63,349.23],[261.63,329.63,392,523.25],[196,246.94,293.66,392]],BASS=[55,43.65,65.41,49],ARP=[0,1,2,3,2,1,2,3,0,1,2,3,2,3,1,2];
+function bgmBeat(t,s){const bar=(s>>4)&3,k=s&15,ch=CH[bar],hot=state==="ANSWERING";
+if(k===0)ch.slice(0,3).forEach(f=>V(t,f/2,1.9,"sawtooth",.02,900));
+if(k%4===0)kick(t);
+if(k%2===0||hot)hat(t,k%4===2?.05:.025);
+if(k%2===0)V(t,BASS[bar],.22,"sawtooth",.07,420);
+V(t,ch[ARP[k]]*(k%8>=4?2:1),.16,"square",hot?.03:.02,hot?3800:2200)}
+startBgm=function(){try{const C=window.AudioContext||window.webkitAudioContext;if(!bgmCtx)bgmCtx=new C({latencyHint:"playback"});if(bgmCtx.state==="suspended")bgmCtx.resume();bgmSetup()}catch(e){return}
+bgmOn=true;$("musicBtn").textContent="♫ Musik: ON";if(bgmTimer)clearInterval(bgmTimer);bgmStep=0;nextNoteTime=bgmCtx.currentTime+.08;
+bgmTimer=setInterval(()=>{if(!bgmOn)return;if(nextNoteTime<bgmCtx.currentTime-.3)nextNoteTime=bgmCtx.currentTime+.05;
+while(nextNoteTime<bgmCtx.currentTime+.15){bgmBeat(nextNoteTime,bgmStep++);nextNoteTime+=.134}},25)};
+
+/* SFX baru */
+function sweep(a,b,d,v){if(!sfxOn)return;try{const c=getSfx(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type="sawtooth";o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+playLockSfx=function(){playTone(660,.07,"square",.04);playTone(990,.1,"triangle",.07,.06);playTone(1320,.18,"sine",.06,.12)};
+playWinSfx=function(){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{playTone(f,.22,"triangle",.07,i*.07);playTone(f*2,.2,"sine",.025,i*.07+.02)})};
+playEncourageSfx=function(){playTone(330,.18,"sawtooth",.04,0);playTone(262,.3,"sawtooth",.04,.14)};
+
+/* Hook efek visual ke alur game */
+const retrig=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
+function big(t){const e=$("bigCount");e.textContent=t;retrig(e,"show")}
+function fl(k){const e=$("flash");e.className="flash";void e.offsetWidth;e.className="flash "+k}
+const sumScores=()=>[...groupScores.values()].reduce((a,c)=>a+c,0);
+const _sr=startRound,_ba=beginAnswering,_fr=finishRound,_fg=finishGame;
+startRound=function(){_sr();retrig($("questionText"),"swap");sweep(200,900,.35,.05)};
+beginAnswering=function(){_ba();big("MULAI!");sweep(500,1400,.25,.05);playTone(880,.12,"triangle",.06)};
+finishRound=function(){const b=sumScores();_fr();
+if(sumScores()>b){fl("good");burst(innerWidth/2,innerHeight*.45)}
+else if(groupLocked.size>0){fl("bad");retrig($("arena"),"shake")}};
+finishGame=function(){_fg();rain(4500);burst(innerWidth*.25,innerHeight*.5,90);burst(innerWidth*.75,innerHeight*.5,90)};
+
+let lastSec=-1;
+setInterval(()=>{document.body.dataset.state=state;
+if(state==="ANSWERING"){const s=Math.ceil(Math.max(0,phaseDeadline-performance.now())/1000);
+if(s!==lastSec){lastSec=s;if(s>0&&s<=3){big(String(s));playTone(1500,.07,"square",.04)}else if(s===4||s===5)playTone(1000,.06,"square",.03)}}else lastSec=-1},120);
+
+$("enterGameBtn").addEventListener("click",()=>{if(!bgmOn)startBgm()});
+addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+if(!$("introScreen").classList.contains("hidden")){if(e.key==="Enter"||e.key===" "){e.preventDefault();enterMainGame();if(!bgmOn)startBgm()}return}
+if(isModalOpen()){if(e.key==="Escape")$("modalOverlay").classList.remove("show");return}
+const k=e.key.toLowerCase();
+if(e.key===" "){e.preventDefault();togglePause()}else if(k==="n")advanceNext();else if(k==="m")$("musicBtn").click();else if(k==="f")$("fullBtn").click()});
+
+loadCustomNames();
+loadCustomQuestions();
+initSlots(false);
+</script>
+</body>
+</html>
