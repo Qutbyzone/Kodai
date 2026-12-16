@@ -1119,7 +1119,7 @@ function finishRound(){
     if(correctCount>0){playWinSfx();showBanner(true,playMode==="1P"?"JAWABAN TEPAT!":`HEBAT! ${correctCount} TEPAT!`)}
     else{playEncourageSfx();showBanner(false,"TETAP SEMANGAT!")}
   }
-  $("questionText").textContent=`Jawaban: ${truth?"BENAR ✋":"SALAH 🤚"}`;
+  $("questionText").textContent=`Jawaban: ${truth?"BENAR":"SALAH"}`;
   $("subHint").textContent=`${explanation} · Klik "Lanjut" atau tunggu otomatis.`;
   updateControlButtons();
   reviewTimeout=setTimeout(()=>advanceNext(),DEFAULT_REVIEW_MS);
